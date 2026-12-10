@@ -558,26 +558,26 @@ function renderCompare() {
   const out = outEdges(player.name).sort((a, b) => b.passes - a.passes);
   const shared = out.filter((edge) => state.edges.some((x) => x.source === twin.name && x.target === edge.target)).length;
 
-  $("compare-title").textContent = `${twin.name} in place of ${player.name}`;
-  $("compare-summary").innerHTML = `${esc(twin.name)} already sends the ball to <b>${shared} of ${out.length}</b> targets ${esc(player.name)} looks for, and takes <b>${(coverage * 100).toFixed(0)}%</b> of his outgoing pass volume.`;
-
-  const only = out
+  const shares = out
     .map((edge) => {
       const others = passesTo(edge.target, player.name);
-      const share = edge.passes / (edge.passes + others || 1);
-      return { edge, others, share };
+      return { target: edge.target, his: edge.passes, others, share: edge.passes / (edge.passes + others || 1) };
     })
-    .filter((row) => row.share >= 0.3)
-    .slice(0, 6);
+    .sort((a, b) => b.share - a.share || b.his - a.his);
+  const main = shares.filter((row) => row.share >= 0.25).length;
 
-  $("compare-links").innerHTML = only.length
-    ? only
+  $("compare-title").textContent = `${twin.name} in place of ${player.name}`;
+  $("compare-summary").innerHTML = `${esc(twin.name)} already sends the ball to <b>${shared} of ${out.length}</b> targets ${esc(player.name)} looks for, and takes <b>${(coverage * 100).toFixed(0)}%</b> of his outgoing pass volume. ${esc(player.name)} is the main supplier for <b>${main}</b> of ${out.length} of them.`;
+
+  const top = shares.filter((row) => row.share >= 0.15).slice(0, 5);
+  $("compare-links").innerHTML = top.length
+    ? top
         .map(
           (row) =>
-            `<li><b>→ ${esc(row.edge.target)}</b><span>${row.edge.passes} passes · next best ${row.others}</span></li>`
+            `<li><b>→ ${esc(row.target)}</b><span>${row.his} of ${row.his + row.others} passes in (${(row.share * 100).toFixed(0)}%)</span></li>`
         )
         .join("")
-    : `<li class="hint">He is not the only supplier to any target — his load is shared.</li>`;
+    : `<li class="hint">His load is shared — no target depends on him more than on the rest of the squad.</li>`;
 }
 
 function clearSelection() {

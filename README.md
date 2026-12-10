@@ -23,15 +23,16 @@ halves:
 1. **What he carries.** The passing network is a flow network: pass counts are capacities, the
    defensive line is the source and the forward line is the sink. The max-flow through the graph is
    the team's attacking supply; remove one player's links and re-run it, and the difference is the
-   share of the team's progression that depends on him. In South Korea's four 2022 World Cup matches,
-   44% of the supply into the forward line runs through Heung-Min Son, and 18% through the defensive
-   midfielder In-Beom Hwang.
+   share of the team's progression that depends on him. In South Korea's four 2022 World Cup matches
+   the defence moves 444 units of supply into the forward line; 26% of it depends on Heung-Min Son and
+   21% on the defensive midfielder In-Beom Hwang, whose 237 passes are the most in the squad.
 2. **Who stands in.** Every player is also a vector: how much of his passing he makes from and
    receives into each of nine pitch zones. A vector index over that style retrieves the players who
    occupy the pitch the same way; the graph then re-ranks them by how much of the absent player's
    actual links they already hold. For In-Beom Hwang the answer is Woo-Young Jung — the other
-   defensive midfielder, 88% style match, 84% of the same neighbours, covering 57% of his outgoing
-   volume.
+   defensive midfielder: 0.88 style cosine, 84% of the same neighbours, covering 57% of his outgoing
+   pass volume. By style cosine alone Jae-Sung Lee is the closer match (0.93 to 0.88); what puts the
+   other defensive midfielder on top is the graph's view of who each player actually feeds.
 
 The intended user is a grassroots or semi-pro coach or analyst with an event feed and a laptop, not a
 platform team: the whole thing is one file and a static page, and it works offline on the touchline.
