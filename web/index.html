@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Twelfth — who carries your passing game, and who can stand in</title>
+    <meta name="description" content="A coach's question answered from one Relate graph: how much of a team's attacking supply runs through a player, and which squad member can stand in for him." />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <span class="mark">12</span>
+        <div>
+          <h1>Twelfth</h1>
+          <p>Who carries your passing game — and who can stand in</p>
+        </div>
+      </div>
+      <div class="dataset" id="dataset">loading graph…</div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-view="pitch" role="tab">The shape</button>
+      <button class="tab" data-view="cypher" role="tab">Cypher console</button>
+      <button class="tab" data-view="about" role="tab">How it works</button>
+    </nav>
+
+    <main>
+      <section class="view" id="view-pitch">
+        <div class="pitch-pane">
+          <div class="pitch-head">
+            <h2>Passing network</h2>
+            <div class="legend">
+              <span><i class="dot"></i>player, placed where he passes from</span>
+              <span><i class="line"></i>link thickness = passes</span>
+            </div>
+          </div>
+          <div class="pitch-wrap">
+            <svg id="pitch" viewBox="-7 -5 134 90" role="img" aria-label="Passing network on a pitch"></svg>
+            <div class="pitch-hint" id="pitch-hint">Click a player to ask what he carries.</div>
+          </div>
+          <div class="teamline" id="teamline"></div>
+        </div>
+
+        <aside class="panel">
+          <div id="panel-intro">
+            <h2>Start here</h2>
+            <p class="lede">
+              Every question in this app is one question: <strong>what does the team lose if this player is not
+              there?</strong> The bar is the share of the team's defensive-to-forward passing supply that disappears when a
+              player's links are cut.
+            </p>
+            <ol class="board" id="board"></ol>
+            <p class="hint">Pick the top of that list to see the answer.</p>
+          </div>
+
+          <div id="panel-player" hidden>
+            <div class="player-head">
+              <div>
+                <h2 id="p-name">—</h2>
+                <p class="sub" id="p-sub">—</p>
+              </div>
+              <button class="link" id="p-clear" title="Clear selection">✕</button>
+            </div>
+
+            <div class="stats" id="p-stats"></div>
+
+            <div class="supply">
+              <div class="supply-num"><span id="p-supply">—</span><small>of the team's attacking supply depends on him</small></div>
+              <div class="supply-bar"><div id="p-supply-bar"></div></div>
+              <p class="supply-note" id="p-supply-note"></p>
+            </div>
+
+            <h3>Stand-ins, ranked</h3>
+            <p class="hint" id="twin-hint">Same role, ranked by how closely they occupy his place in the graph.</p>
+            <ol class="twins" id="twins"></ol>
+
+            <div id="compare" hidden>
+              <h3 id="compare-title">Compare</h3>
+              <div class="compare-summary" id="compare-summary"></div>
+              <h4>Links only he holds</h4>
+              <ul class="links" id="compare-links"></ul>
+            </div>
+
+            <details class="proof">
+              <summary>Cypher behind this view</summary>
+              <pre id="p-cypher"></pre>
+            </details>
+            <button class="link danger" id="p-clear2">Clear selection</button>
+          </div>
+        </aside>
+      </section>
+
+      <section class="view" id="view-cypher" hidden>
+        <div class="console">
+          <div class="console-head">
+            <h2>Cypher console</h2>
+            <p>
+              This is the same engine the app uses — <code>relate</code> running in the page (WebAssembly) or in a local
+              read-only process. The store is opened read-only, so writes are refused. Parameters are a JSON object.
+            </p>
+          </div>
+          <div class="presets" id="presets"></div>
+          <label class="field">
+            <span>Statement</span>
+            <textarea id="cypher-input" spellcheck="false"></textarea>
+          </label>
+          <label class="field small">
+            <span>Parameters (JSON)</span>
+            <input id="params-input" value="{}" spellcheck="false" />
+          </label>
+          <div class="console-actions">
+            <button id="run" class="primary">Run</button>
+            <span id="console-status" class="status"></span>
+          </div>
+          <div id="console-result" class="result"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-about" hidden>
+        <article class="about">
+          <h2>What problem this solves</h2>
+          <p>
+            A club without a data department still asks one question every match week: <em>if our most important
+            passer is out, what actually breaks, and who in the squad can take his place?</em> Shape charts answer
+            where a player stood. They do not answer what the team loses when his connections are cut, and they do not
+            compare two players as <em>positions in a network</em>.
+          </p>
+          <p>
+            Twelfth models a team's passing as a graph and answers both halves of that question: how much of the
+            team's progression into the forward line runs through a player, and which squad member best occupies his
+            place in the network. It is built for a grassroots or semi-pro coach or analyst who has an event feed and
+            a laptop, not a platform team.
+          </p>
+
+          <h2>How it uses Relate</h2>
+          <ul>
+            <li><strong>Mode: single file.</strong> The app opens <code>data/twelfth.rl</code>, one file holding the whole graph, read-only. A club can mail that file, keep it next to the video, or version it per match — no server to deploy.</li>
+            <li><strong>In the browser:</strong> this page runs the WebAssembly build of the same engine in a module worker and replays <code>data/seed.cypher</code> into memory, so judges can explore without installing anything.</li>
+            <li><strong>The graph:</strong> <code>(:Player)-[:PASSED_TO {passes, progressive, shot_assists, matches}]->(:Player)</code>, <code>(:Player)-[:OPERATED_IN {made, received}]->(:Zone)</code> over nine pitch zones, <code>(:Player)-[:APPEARED_IN {minutes, started}]->(:Match)</code>, and the competition and team above them.</li>
+            <li><strong>Vector search inside the graph:</strong> each player carries an 18-dimension <code>style</code> vector — how much of his passing he makes from and receives into each zone — indexed with <code>CREATE VECTOR INDEX</code>. Stand-ins are retrieved by cosine similarity through <code>db.index.vector.queryNodes</code>, then re-ranked by what the graph knows about shared links.</li>
+            <li><strong>Paths and cuts:</strong> the supply number is a max-flow between the defensive line and the forward line over <code>:PASSED_TO</code> capacities. Removing a player re-runs it, so the number is the team's own passing data, not a rating.</li>
+          </ul>
+
+          <h2>What connects to what</h2>
+          <p>
+            South Korea's four matches at the 2022 World Cup, from StatsBomb Open Data: 4 matches, 21 players, 1,872
+            passes collapsed into 261 weighted links over the tournament, 9 pitch zones, 18-value style vectors.
+          </p>
+
+          <h2>Run it yourself</h2>
+          <pre>pip install -r requirements.txt
+python -m twelfth.statsbomb      # optional: re-fetch the open data
+python -m twelfth build          # rebuild data/twelfth.rl from data/team.json
+python -m twelfth serve          # http://127.0.0.1:8000 — the app, plus /api/query</pre>
+          <p>
+            Or query the store with the CLI: <code>relate --database ./data/twelfth.rl --read-only --mode table "MATCH (p:Player) RETURN p.name, p.passes ORDER BY p.passes DESC LIMIT 5"</code>
+          </p>
+
+          <h2>Data</h2>
+          <p>
+            Event data: <a href="https://github.com/statsbomb/open-data" target="_blank" rel="noreferrer">StatsBomb Open
+            Data</a>, FIFA World Cup 2022 (competition 43, season 106). StatsBomb provides this data free for public
+            research and non-commercial use; all data in this project is theirs, under their terms. Coordinates are
+            StatsBomb's 120×80 grid, where a team's own left touchline is <code>y = 0</code> — in these four matches the
+            left back's passes sit at mean <code>y</code> 7.6 and the right back's at 72.1.
+          </p>
+          <p class="fineprint">
+            Twelfth is an independent project. It is not affiliated with, endorsed by, or sponsored by StatsBomb, Neo4j
+            or any club.
+          </p>
+        </article>
+      </section>
+    </main>
+
+    <script src="config.js"></script>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
