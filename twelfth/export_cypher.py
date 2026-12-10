@@ -6,7 +6,9 @@ person can read and the browser demo can replay into its WebAssembly store.
 
 from __future__ import annotations
 
+import os
 import sys
+from pathlib import Path
 
 import relate
 
@@ -31,6 +33,7 @@ def _props(row: dict, skip: tuple[str, ...] = ()) -> str:
 
 
 def export(store_path: str = "data/twelfth.rl", out_path: str = "data/seed.cypher") -> None:
+    """Write the store as Cypher. The browser demo needs its own copy under docs/."""
     conn = relate.connect(store_path, read_only=True)
     lines = [
         "// Twelfth — the whole graph, as Cypher.",
@@ -111,9 +114,16 @@ def export(store_path: str = "data/twelfth.rl", out_path: str = "data/seed.cyphe
         )
 
     conn.close()
-    with open(out_path, "w", encoding="utf-8") as handle:
-        handle.write("\n".join(lines) + "\n")
-    print(f"wrote {out_path}: {len(lines)} lines")
+    text = "\n".join(lines) + "\n"
+    targets = [out_path]
+    # the hosted demo can only read files inside docs/, so it carries a copy
+    docs_copy = str(Path(out_path).parent / ".." / "docs" / "seed.cypher")
+    if os.path.isdir(os.path.join(os.path.dirname(out_path), "..", "docs")):
+        targets.append(os.path.normpath(docs_copy))
+    for target in targets:
+        with open(target, "w", encoding="utf-8") as handle:
+            handle.write(text)
+        print(f"wrote {target}: {len(lines)} lines")
 
 
 if __name__ == "__main__":

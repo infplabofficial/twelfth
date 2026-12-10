@@ -444,7 +444,7 @@ async function twinCandidates(player) {
   return rows
     .map((row) => {
       const candidate = state.byName.get(row.name);
-      if (!candidate) return null;
+      if (!candidate || !candidate.passes) return null; // no passes, no place in the network
       const style = cosine(player.style, candidate.style);
       const shared = jaccard(player.name, candidate.name);
       const coverage = linkCoverage(player.name, candidate.name);
