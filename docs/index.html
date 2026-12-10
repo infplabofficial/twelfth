@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Twelfth — who carries your passing game, and who can stand in</title>
     <meta name="description" content="A coach's question answered from one Relate graph: how much of a team's attacking supply runs through a player, and which squad member can stand in for him." />
-    <link rel="stylesheet" href="styles.css?v=5" />
+    <link rel="stylesheet" href="styles.css?v=6" />
   </head>
   <body>
     <header class="top">
@@ -139,6 +139,7 @@
             <li><strong>In the browser:</strong> this page runs the WebAssembly build of the same engine in a module worker and replays <code>data/seed.cypher</code> into memory, so judges can explore without installing anything.</li>
             <li><strong>The graph:</strong> <code>(:Player)-[:PASSED_TO {passes, progressive, shot_assists, matches}]->(:Player)</code>, <code>(:Player)-[:OPERATED_IN {made, received}]->(:Zone)</code> over nine pitch zones, <code>(:Player)-[:APPEARED_IN {minutes, started}]->(:Match)</code>, and the competition and team above them.</li>
             <li><strong>Vector search inside the graph:</strong> each player carries an 18-dimension <code>style</code> vector — how much of his passing he makes from and receives into each zone — indexed with <code>CREATE VECTOR INDEX</code>. Stand-ins are retrieved by cosine similarity through <code>db.index.vector.queryNodes</code>, then re-ranked by what the graph knows about shared links.</li>
+            <li><strong>Agent-ready:</strong> the same file is one command from a local agent — <code>relate serve --mcp stdio --database ./data/twelfth.rl --read-only</code> — so a coach's assistant can ask the graph the same questions this page does.</li>
             <li><strong>Paths and cuts:</strong> the supply number is a max-flow between the defensive line and the forward line over <code>:PASSED_TO</code> capacities. Removing a player re-runs it, so the number is the team's own passing data, not a rating.</li>
           </ul>
 
@@ -173,7 +174,7 @@ python -m twelfth serve          # http://127.0.0.1:8000 — the app, plus /api/
       </section>
     </main>
 
-    <script src="config.js?v=5"></script>
-    <script type="module" src="app.js?v=5"></script>
+    <script src="config.js?v=6"></script>
+    <script type="module" src="app.js?v=6"></script>
   </body>
 </html>

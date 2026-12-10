@@ -71,6 +71,7 @@ Relate features the app leans on:
 | Single-file store, read-only open | `data/twelfth.rl`, opened by `python -m twelfth serve` |
 | WebAssembly build in a module worker | `docs/worker.js`, `docs/wasm/` |
 | `executeScript` | the browser demo replays `data/seed.cypher` in one call |
+| MCP over the same store | `relate serve --mcp stdio --database ./data/twelfth.rl --read-only` lets a coding agent ask the squad's graph directly |
 
 ## Setup and run
 
