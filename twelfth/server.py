@@ -18,7 +18,7 @@ from urllib.parse import urlparse
 import relate
 
 ROOT = Path(__file__).resolve().parent.parent
-WEB = ROOT / "web"
+WEB = ROOT / "docs"
 MAX_BODY = 256 * 1024
 
 LOCAL = threading.local()
