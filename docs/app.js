@@ -309,16 +309,20 @@ function placeLabel(point, radius, text, placed) {
   const width = text.length * 1.62;
   const height = 3.6;
   const gap = 1.5;
-  const offsets = [
-    [radius + gap, 0, "start"],
-    [-(radius + gap), 0, "end"],
-    [0, -(radius + height), "middle"],
-    [0, radius + gap + 1.2, "middle"],
-    [radius + 1.2, -(radius + height * 0.9), "start"],
-    [-(radius + 1.2), -(radius + height * 0.9), "end"],
-    [radius + 1.2, radius + gap + 0.6, "start"],
-    [-(radius + 1.2), radius + gap + 0.6, "end"],
-  ];
+  const offsets = [];
+  for (const distance of [gap, gap + 2.2]) {
+    const box = radius + distance;
+    offsets.push(
+      [box, 0, "start"],
+      [-box, 0, "end"],
+      [0, -box, "middle"],
+      [0, box + 1.2, "middle"],
+      [box * 0.72, -box * 0.72, "start"],
+      [-box * 0.72, -box * 0.72, "end"],
+      [box * 0.72, box * 0.72 + 0.8, "start"],
+      [-box * 0.72, box * 0.72 + 0.8, "end"]
+    );
+  }
   let best = null;
   for (const [dx, dy, anchor] of offsets) {
     const x = point.x + dx;
@@ -397,7 +401,11 @@ function renderPitch() {
   }
   parts.push(edgeMarkup.join(""));
 
-  const placed = [];
+  // nodes are obstacles too, so a label never lands on top of another player
+  const placed = points.map((point) => {
+    const radius = 1.9 + Math.sqrt(point.passes) / 9;
+    return { left: point.x - radius, right: point.x + radius, top: point.y - radius, bottom: point.y + radius };
+  });
   for (const point of points) {
     const player = state.byName.get(point.name);
     const r = 1.9 + Math.sqrt(player.passes) / 9;
