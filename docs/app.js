@@ -251,6 +251,8 @@ async function boot() {
 /* ------------------------------------------------------------------ pitch */
 
 const PITCH = { width: 120, height: 80 };
+const PITCH_WIDTH = PITCH.width;
+const PITCH_HEIGHT = PITCH.height;
 
 function shortName(name) {
   // StatsBomb writes Korean names as "Given-Given Surname"; show "Surname GI"
@@ -274,7 +276,7 @@ function layoutNodes() {
         let dx = b.x - a.x;
         let dy = b.y - a.y;
         let distance = Math.hypot(dx, dy);
-        const minimum = 7.6;
+        const minimum = 8.4;
         if (distance < minimum) {
           if (distance < 0.01) {
             dx = Math.random() - 0.5;
@@ -297,6 +299,47 @@ function layoutNodes() {
     point.y = Math.max(3, Math.min(PITCH.height - 3, point.y));
   }
   return points;
+}
+
+
+// Greedy label placement: try the eight positions around the circle and keep the
+// one that overlaps the fewest labels already placed. The middle of this network is
+// crowded, so labels would otherwise sit on top of each other.
+function placeLabel(point, radius, text, placed) {
+  const width = text.length * 1.62;
+  const height = 3.6;
+  const gap = 1.5;
+  const offsets = [
+    [radius + gap, 0, "start"],
+    [-(radius + gap), 0, "end"],
+    [0, -(radius + height), "middle"],
+    [0, radius + gap + 1.2, "middle"],
+    [radius + 1.2, -(radius + height * 0.9), "start"],
+    [-(radius + 1.2), -(radius + height * 0.9), "end"],
+    [radius + 1.2, radius + gap + 0.6, "start"],
+    [-(radius + 1.2), radius + gap + 0.6, "end"],
+  ];
+  let best = null;
+  for (const [dx, dy, anchor] of offsets) {
+    const x = point.x + dx;
+    const y = point.y + dy;
+    const left = anchor === "start" ? x : anchor === "end" ? x - width : x - width / 2;
+    const box = { left, right: left + width, top: y - height * 0.8, bottom: y + height * 0.2 };
+    box.left = Math.max(0, box.left);
+    box.right = Math.min(PITCH_WIDTH, box.right);
+    box.top = Math.max(-4, box.top);
+    box.bottom = Math.min(PITCH_HEIGHT + 2, box.bottom);
+    let overlap = 0;
+    for (const other of placed) {
+      const w = Math.min(box.right, other.right) - Math.max(box.left, other.left);
+      const h = Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top);
+      if (w > 0 && h > 0) overlap += w * h;
+    }
+    // prefer positions nearer the circle, and above/right over below/left
+    overlap += Math.abs(dx) * 0.05 + Math.abs(dy) * 0.05;
+    if (!best || overlap < best.overlap) best = { overlap, box, x, y, anchor };
+  }
+  return { x: best.x.toFixed(2), y: best.y.toFixed(2), anchor: best.anchor, box: best.box };
 }
 
 let nodePositions = new Map();
@@ -354,19 +397,12 @@ function renderPitch() {
   }
   parts.push(edgeMarkup.join(""));
 
+  const placed = [];
   for (const point of points) {
     const player = state.byName.get(point.name);
     const r = 1.9 + Math.sqrt(player.passes) / 9;
-    // labels sit away from the middle of the pitch, where the players bunch up
-    const dx = point.x - PITCH.width / 2;
-    const dy = point.y - PITCH.height / 2;
-    const length = Math.hypot(dx, dy) || 1;
-    const offset = r + 1.6;
-    const label = {
-      x: (point.x + (dx / length) * offset).toFixed(2),
-      y: (point.y + (dy / length) * offset + 1).toFixed(2),
-      anchor: dx / length > 0.25 ? "start" : dx / length < -0.25 ? "end" : "middle",
-    };
+    const label = placeLabel(point, r, shortName(point.name), placed);
+    placed.push(label.box);
     let cls = "node";
     if (selected === point.name) cls += " sel";
     else if (twin === point.name) cls += " buddy";
