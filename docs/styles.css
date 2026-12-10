@@ -97,7 +97,7 @@ main { padding: 18px 24px 40px; max-width: 1500px; margin: 0 auto; }
 
 .node { cursor: pointer; }
 .node circle { fill: #16232e; stroke: #3d5568; stroke-width: 0.6; transition: fill 0.15s, stroke 0.15s; }
-.node text { fill: var(--ink); font-size: 3.05px; text-anchor: middle; pointer-events: none; font-weight: 600; }
+.node text { fill: var(--ink); font-size: 3.1px; pointer-events: none; font-weight: 600; paint-order: stroke; stroke: #0b1a12; stroke-width: 1.1; stroke-linejoin: round; }
 .node:hover circle { stroke: var(--accent); }
 .node.sel circle { fill: var(--accent); stroke: #d8ffe0; stroke-width: 0.8; }
 .node.sel text { fill: #04210d; }

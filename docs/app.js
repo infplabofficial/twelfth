@@ -253,13 +253,19 @@ async function boot() {
 const PITCH = { width: 120, height: 80 };
 
 function shortName(name) {
-  const parts = name.split(" ");
-  if (parts.length === 1) return name;
-  return `${parts[0][0]}. ${parts.slice(1).join(" ")}`;
+  // StatsBomb writes Korean names as "Given-Given Surname"; show "Surname GI"
+  const parts = name.split(" ").filter(Boolean);
+  if (parts.length < 2) return name;
+  const surname = parts[parts.length - 1];
+  const initials = parts.slice(0, -1).map((part) => part[0]).join("");
+  return `${surname} ${initials}`;
 }
 
 function layoutNodes() {
-  const points = state.players.map((p) => ({ name: p.name, x: p.avgX, y: p.avgY, passes: p.passes }));
+  // a player who never passed has no place in the network (and no coordinates)
+  const points = state.players
+    .filter((p) => p.passes > 0)
+    .map((p) => ({ name: p.name, x: p.avgX, y: p.avgY, passes: p.passes }));
   for (let iteration = 0; iteration < 60; iteration++) {
     for (let i = 0; i < points.length; i++) {
       for (let j = i + 1; j < points.length; j++) {
@@ -268,7 +274,7 @@ function layoutNodes() {
         let dx = b.x - a.x;
         let dy = b.y - a.y;
         let distance = Math.hypot(dx, dy);
-        const minimum = 6.4;
+        const minimum = 7.6;
         if (distance < minimum) {
           if (distance < 0.01) {
             dx = Math.random() - 0.5;
@@ -351,6 +357,16 @@ function renderPitch() {
   for (const point of points) {
     const player = state.byName.get(point.name);
     const r = 1.9 + Math.sqrt(player.passes) / 9;
+    // labels sit away from the middle of the pitch, where the players bunch up
+    const dx = point.x - PITCH.width / 2;
+    const dy = point.y - PITCH.height / 2;
+    const length = Math.hypot(dx, dy) || 1;
+    const offset = r + 1.6;
+    const label = {
+      x: (point.x + (dx / length) * offset).toFixed(2),
+      y: (point.y + (dy / length) * offset + 1).toFixed(2),
+      anchor: dx / length > 0.25 ? "start" : dx / length < -0.25 ? "end" : "middle",
+    };
     let cls = "node";
     if (selected === point.name) cls += " sel";
     else if (twin === point.name) cls += " buddy";
@@ -359,7 +375,7 @@ function renderPitch() {
     parts.push(
       `<g class="${cls}" data-name="${esc(point.name)}"><title>${esc(point.name)} · ${esc(player.position)} · ${player.passes} passes · ${supply ? pct(supply.share) : "—"} of supply</title>` +
         `<circle cx="${point.x.toFixed(2)}" cy="${point.y.toFixed(2)}" r="${r.toFixed(2)}" />` +
-        `<text x="${point.x.toFixed(2)}" y="${(point.y + r + 3.4).toFixed(2)}">${esc(shortName(point.name))}</text></g>`
+        `<text x="${label.x}" y="${label.y}" text-anchor="${label.anchor}">${esc(shortName(point.name))}</text></g>`
     );
   }
 
