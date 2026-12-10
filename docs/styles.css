@@ -67,7 +67,7 @@ code { font-family: var(--mono); font-size: 0.86em; background: #0a141c; padding
 .tab:hover { color: var(--ink); }
 
 main { padding: 18px 24px 40px; max-width: 1500px; margin: 0 auto; }
-.view[hidden] { display: none; }
+.view[hidden] { display: none !important; }
 
 #view-pitch { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(340px, 0.85fr); gap: 22px; align-items: start; }
 
